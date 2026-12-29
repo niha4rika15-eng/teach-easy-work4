@@ -168,7 +168,6 @@ returns table (
 language sql
 stable
 security invoker
-set hnsw.ef_search = 100
 set search_path = public, extensions
 as $$
   select c.id, c.document_id, d.title, c.chunk_index, c.content, c.source_metadata,

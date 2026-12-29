@@ -1,14 +1,19 @@
 begin;
 
+alter table public.profiles drop constraint if exists profiles_role_check;
 update public.profiles
-set role = 'professor'
-where role = 'admin';
+set role = case
+  when lower(btrim(coalesce(role, ''))) in (
+    'admin', 'administrator', 'superadmin', 'super_admin',
+    'professor', 'teacher', 'faculty', 'instructor', 'educator', 'lecturer'
+  ) then 'professor'
+  else 'student'
+end;
 
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) - 'role'
-where raw_app_meta_data ->> 'role' = 'admin';
+where lower(coalesce(raw_app_meta_data ->> 'role', '')) in ('admin', 'administrator', 'superadmin', 'super_admin');
 
-alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles
   add constraint profiles_role_check check (role in ('professor', 'student'));
 alter table public.profiles drop column if exists requested_role;

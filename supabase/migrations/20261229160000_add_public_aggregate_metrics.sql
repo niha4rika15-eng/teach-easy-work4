@@ -1,3 +1,5 @@
+begin;
+
 create or replace function public.get_public_platform_metrics()
 returns jsonb
 language sql
@@ -28,3 +30,5 @@ $$;
 
 revoke all on function public.get_public_platform_metrics() from public;
 grant execute on function public.get_public_platform_metrics() to anon, authenticated;
+
+commit;
